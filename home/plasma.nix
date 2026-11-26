@@ -73,7 +73,7 @@ let
     tasks.writeConfig("launchers", [
       "preferred://filemanager",
       "preferred://browser",
-      "applications:kitty.desktop",
+      "applications:com.mitchellh.ghostty.desktop",
       "applications:systemsettings.desktop",
     ]);
   '';
@@ -184,6 +184,7 @@ in
     pkgs.application-title-bar
     pkgs.plasmusic-toolbar
     pkgs.inter
+    pkgs.kdePackages.kcalc
   ];
 
   # KDE writes the GTK settings files itself (System Settings > Application Style);
@@ -209,11 +210,26 @@ in
     # encrypted btrfs /home, stalling kwin/plasmashell for seconds at a time
     configFile.baloofilerc."Basic Settings"."Indexing-Enabled" = false;
 
+    # Pinned: an activation once left kdeglobals without these, dropping to
+    # Breeze and losing the WhiteSur-only icons (dock grid, launcher)
+    configFile.kdeglobals.Icons.Theme = "WhiteSur-dark";
+    configFile.kcminputrc.Mouse.cursorTheme = "WhiteSur-cursors";
+
     configFile.kwinrc.Plugins.alttabpopEnabled = true;
     # Better Blur DX (installed in hosts/alisferi) replaces the stock blur; the
     # two can't run together. Its settings are under Desktop Effects
     configFile.kwinrc.Plugins.blurEnabled = false;
     configFile.kwinrc.Plugins.better_blur_dxEnabled = true;
+
+    # Same terminal bindings as tetri's GNOME session
+    hotkeys.commands.launch-terminal = {
+      name = "Launch Terminal";
+      keys = [ "Ctrl+Alt+T" "Meta+Return" ];
+      command = "ghostty";
+    };
+    # Dolphin's "Open Terminal" and other KDE terminal launches
+    configFile.kdeglobals.General.TerminalApplication = "ghostty";
+    configFile.kdeglobals.General.TerminalService = "com.mitchellh.ghostty.desktop";
   };
 
   # Pick it in System Settings > Display > Color profile, or:

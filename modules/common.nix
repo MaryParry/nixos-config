@@ -38,6 +38,20 @@ in
   services.xserver.enable = true;
   services.tailscale.enable = true;
 
+  # Keys only; the firewall is off, so never allow passwords
+  services.openssh = {
+    enable = true;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
+  users.users.saponela.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP/taiFo3q1nR1AxlBB/ZPZvLLWI1cv3OBX9+594SBak saponela@tetri"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPojmH+ssn8N2MUPcqbs+qfvJ0xUnopTkFrlEQWqGg8Y saponela@alisferi"
+  ];
+
   # Configure keymap in X11 & Wayland
   services.xserver.xkb = {
     layout = "us,ge";

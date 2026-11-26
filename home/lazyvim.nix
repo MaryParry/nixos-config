@@ -702,6 +702,11 @@
         vim.opt.showmode = false
         vim.opt.laststatus = 3
 
+        -- Over SSH, send yanks to the local terminal clipboard (Ghostty) via OSC 52
+        if vim.env.SSH_CONNECTION then
+          vim.g.clipboard = "osc52"
+        end
+
         -- Swaystation LSP diagnostic stylistics
         vim.diagnostic.config({
           virtual_text = false,

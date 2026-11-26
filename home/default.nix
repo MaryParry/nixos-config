@@ -5,7 +5,7 @@ let
     patches = (old.patches or [ ]) ++ [
       (pkgs.fetchpatch {
         url = "https://github.com/Legcord/Legcord/commit/133df0f6209e44af15b360a6adda9a9d6fa6e146.patch";
-        hash = "sha256-+Pop9+1Nf3T7DPQ+QbXvZ04T2hQqkQhPbevNE7JjBog=";
+        hash = "sha256-suZao1PX5OTPVmkJl5N+Z1nlJWXcR5KAQbuHsQTkJyw=";
       })
     ];
   });
@@ -149,6 +149,7 @@ in
     krita
     reco # voice recorder 
     wiremix
+    openrgb
 
     # Misc
     flatpak

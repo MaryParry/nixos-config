@@ -22,18 +22,46 @@ in
   imports = [
     ./hardware-configuration.nix
     ../../modules/amd-gpu.nix
+    ./remote-unlock.nix
   ];
 
   networking.hostName = "alisferi";
 
+  # Wake from shutdown with a magic packet to 0c:9d:92:79:bb:22
+  # (also needs Wake on LAN enabled and ErP off in the BIOS)
+  networking.interfaces.enp0s31f6.wakeOnLan.enable = true;
+
   services.desktopManager.plasma6.enable = true;
   services.displayManager.defaultSession = "plasma";
+
+  # Boot straight into Plasma so Sunshine has a session to stream after a WoL
+  services.displayManager.autoLogin = {
+    enable = true;
+    user = "saponela";
+  };
 
   services.displayManager.sddm = {
     enable = true;
     wayland.enable = true;
     theme = "WhiteSur-dark";
     extraPackages = with pkgs.kdePackages; [ qt5compat plasma5support ];
+  };
+
+  # Game streaming host; connect from tetri with Moonlight (pair at https://localhost:47990)
+  services.sunshine = {
+    enable = true;
+    autoStart = true;
+    capSysAdmin = true; # KMS capture on Wayland
+  };
+
+  # Fake monitor on the empty DP-1 so tetri can be a second screen: KWin sees a
+  # real output, and Moonlight on tetri streams just that one (pick its Display
+  # number in the Sunshine web UI; the log lists "Monitor N is DP-1").
+  # Turn it off in Display settings when tetri isn't connected
+  hardware.display.edid.modelines."tetri_1080" = "138.50 1920 1968 2000 2080 1080 1083 1088 1111 +hsync -vsync";
+  hardware.display.outputs."DP-1" = {
+    edid = "tetri_1080.bin";
+    mode = "e";
   };
 
   environment.systemPackages = [
