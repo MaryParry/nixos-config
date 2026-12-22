@@ -1,5 +1,5 @@
 
-/* Even top-bar spacing (appended to just-perfection's stylesheet by home/default.nix).
+/* Even top-bar spacing (baked into just-perfection's base.css by home/gnome.nix; edits need a rebuild and relogin).
    GNOME pads standalone icons (clipboard, vitals) by 20px but tray icons and text not at all,
    so strip that and let the button padding alone set the gap: 6px + 6px = 12px everywhere. */
 #panelBox #panel .panel-button { -natural-hpadding: 6px; -minimum-hpadding: 6px; }

@@ -1,21 +1,34 @@
 { config, pkgs, lib, ... }:
 
 let
-  # Dash to Dock has no "gap from screen edge" setting; lift the bottom dock off the edge
+  # Dash to Dock has no "gap from screen edge" setting; lift the bottom dock off the edge.
+  # Also swap the "show apps" grid icon for the NixOS snowflake (Ubuntu-style logo button).
   dashToDockPadded = pkgs.gnomeExtensions.dash-to-dock.overrideAttrs (old: {
     postInstall = (old.postInstall or "") + ''
+      substituteInPlace $out/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/appIcons.js \
+        --replace-fail 'this._iconActor.iconName = `view-app-grid-''${Main.sessionMode.currentMode}-symbolic`;' \
+                       "this._iconActor.iconName = 'nix-snowflake-white';"
       echo '#dashtodockContainer.bottom #dash { margin-bottom: 10px; }' \
         >> $out/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/stylesheet.css
     '';
   });
 
-  # Even out top-bar icon spacing; edit dotfiles/gnome/panel.css to tweak
-  justPerfectionPanelSpacing = pkgs.gnomeExtensions.just-perfection.overrideAttrs (old: {
+  # Shell CSS rides along in just-perfection: its stylesheet.css becomes a symlink to the live
+  # dotfiles/gnome/retro.css, so `gnome-reload-css` re-reads edits with no rebuild or logout.
+  # retro.css @imports base.css, baked here: just-perfection's own CSS and panel.css.
+  # GNOME caches @imported files for the whole session, so base.css/panel.css changes need a relogin.
+  justPerfectionShellCss = pkgs.gnomeExtensions.just-perfection.overrideAttrs (old: {
     postInstall = (old.postInstall or "") + ''
-      cat ${../dotfiles/gnome/panel.css} \
-        >> $out/share/gnome-shell/extensions/just-perfection-desktop@just-perfection/stylesheet.css
+      dir=$out/share/gnome-shell/extensions/just-perfection-desktop@just-perfection
+      cat $dir/stylesheet.css ${../dotfiles/gnome/panel.css} > $dir/base.css
+      ln -sf /etc/nixos/dotfiles/gnome/retro.css $dir/stylesheet.css
     '';
   });
+
+  gruvboxTheme = {
+    name = "Gruvbox-Dark-Soft";
+    package = pkgs.gruvbox-gtk-theme.override { colorVariants = [ "dark" ]; tweakVariants = [ "soft" ]; };
+  };
 in
 {
   home.packages = with pkgs; [
@@ -24,6 +37,23 @@ in
       ${dconf}/bin/dconf read /org/gnome/shell/favorite-apps > /etc/nixos/dotfiles/gnome/favorite-apps
       ${git}/bin/git -C /etc/nixos add dotfiles/gnome/extensions.ini dotfiles/gnome/favorite-apps
       echo "Saved GNOME extension settings and dock pins to /etc/nixos/dotfiles/gnome/"
+    '')
+    # alisferi as a second monitor: its sunshine-second user unit (~/.config/systemd/user on alisferi)
+    # turns on the virtual DP-1 right of its main screen and streams only that; stopping it turns DP-1 off
+    (writeShellScriptBin "alisferi-second-screen" ''
+      ${openssh}/bin/ssh alisferi systemctl --user start sunshine-second || exit 1
+      trap '${openssh}/bin/ssh alisferi systemctl --user stop sunshine-second' EXIT
+      for _ in $(seq 30); do
+        ${curl}/bin/curl -sf -m 1 http://100.64.0.17:37989/serverinfo > /dev/null && break
+        sleep 0.5
+      done
+      # by uuid: Moonlight also has a stale unpaired "alisferi-second" entry
+      moonlight stream A919D22E-DACA-8522-690D-B5BEA5EA9F1D "Second Screen"
+    '')
+    # re-read the shell CSS (retro.css, panel.css) by toggling the extension that loads it
+    (writeShellScriptBin "gnome-reload-css" ''
+      gnome-extensions disable just-perfection-desktop@just-perfection
+      gnome-extensions enable just-perfection-desktop@just-perfection
     '')
     gruvbox-plus-icons
   ];
@@ -38,6 +68,13 @@ in
     categories = [ "Audio" "Music" "Player" "AudioVideo" ];
   };
 
+  xdg.desktopEntries.alisferi-second-screen = {
+    name = "alisferi Second Screen";
+    exec = "alisferi-second-screen";
+    icon = "moonlight";
+    categories = [ "Network" "RemoteAccess" ];
+  };
+
   home.pointerCursor = {
     enable = true;
     gtk.enable = true;
@@ -49,6 +86,10 @@ in
 
   gtk = {
     enable = true;
+    # soft variant matches ghostty's gruvbox-material-dark-soft
+    theme = gruvboxTheme;
+    # libadwaita apps (Nautilus etc.) ignore gtk-theme; this @imports the theme into ~/.config/gtk-4.0/gtk.css
+    gtk4.theme = gruvboxTheme;
     iconTheme = {
       name = "Gruvbox-Plus-Dark";
       package = pkgs.gruvbox-plus-icons;
@@ -72,12 +113,11 @@ in
       blur-my-shell
       clipboard-indicator
       caffeine
-      vitals
       compiz-alike-magic-lamp-effect
       desktop-icons-ng-ding
       wack-sonoma-lockscreen
       home-assistant-extension
-    ]) ++ [ { package = dashToDockPadded; } { package = justPerfectionPanelSpacing; } ];
+    ]) ++ [ { package = dashToDockPadded; } { package = justPerfectionShellCss; } ];
   };
 
   # Extension *settings* and dock pins (favorite-apps) are owned by the GUI, not dconf.settings, so they never get reset.
@@ -97,15 +137,17 @@ in
     "org/gnome/desktop/interface" = {
       enable-animations = true;
       color-scheme = "prefer-dark";
-      gtk-theme = "Adwaita-dark";
+      gtk-theme = "Gruvbox-Dark-Soft";
       cursor-theme = "phinger-cursors-gruvbox-material";
       cursor-size = 24;
       icon-theme = "Gruvbox-Plus-Dark";
-      font-name = "Roboto 11";
-      document-font-name = "Roboto 11";
+      # same font as ghostty; Propo = proportional-spaced nerd glyphs, reads better in menus
+      font-name = "IosevkaTerm Nerd Font Propo 11";
+      document-font-name = "IosevkaTerm Nerd Font Propo 11";
       monospace-font-name = "JetBrainsMono Nerd Font 10";
       enable-hot-corners = false;
       clock-show-weekday = true;
+      show-battery-percentage = true;
     };
 
     "org/gnome/desktop/wm/preferences" = {

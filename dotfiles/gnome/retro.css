@@ -1,0 +1,71 @@
+/* GNOME shell in gruvbox: stock layout, softened 6px corners, thin beige outlines. This file IS
+   just-perfection's stylesheet (symlinked, see home/gnome.nix), so edits apply with `gnome-reload-css`.
+   Gruvbox-material: bg #282828, darker #1d2021, fg #d4be98, dim #928374, line #45403d */
+
+/* just-perfection's own CSS + panel.css; must stay the first rule */
+@import url("base.css");
+
+stage { font-family: "IosevkaTerm Nerd Font Propo"; }
+
+#panel { background-color: #282828; }
+#panel .panel-button { color: #d4be98; font-weight: normal; }
+
+/* Menus: rounded box, 1px beige outline, soft drop shadow, inverse-video selection */
+.popup-menu-content, .quick-settings, .datemenu-popover, .modal-dialog, .switcher-list, .osd-window {
+  background-color: #282828;
+  color: #d4be98;
+  border: 1px solid #d4be98;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+/* boxes nested inside menus: same colours, no extra outline */
+.calendar, .message, .events-button, .world-clocks-button, .weather-button, .quick-toggle-menu {
+  background-color: #282828;
+  color: #d4be98;
+  border-radius: 6px;
+}
+.quick-toggle-menu { border: 1px solid #45403d; }
+.popup-menu-content { padding: 6px; }
+/* keep tiles, buttons and the calendar off the menu's edge */
+.quick-settings, .datemenu-popover { padding: 12px; }
+.popup-menu-item { padding: 6px 14px; spacing: 10px; border-radius: 4px; }
+.popup-menu-item:hover, .popup-menu-item:focus, .popup-menu-item:selected,
+.popup-menu-item:active, .popup-menu-item:checked {
+  background-color: #d4be98;
+  color: #282828;
+}
+.popup-separator-menu-item .popup-separator-menu-item-separator { background-color: #45403d; }
+
+/* Quick settings tiles: outlined when off, inverted when on. The stock theme styles every
+   hover/focus/checked combo with more specific selectors, hence !important.
+   .quick-toggle-menu-button is the arrow half of a split tile. */
+.quick-toggle, .quick-toggle-menu-button, .quick-settings .icon-button, .quick-settings .button {
+  background-color: transparent !important;
+  color: #d4be98 !important;
+  border: 2px solid #45403d !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+.quick-toggle:hover, .quick-toggle-menu-button:hover,
+.quick-settings .icon-button:hover, .quick-settings .button:hover { border-color: #d4be98 !important; }
+.quick-toggle:checked, .quick-toggle-has-menu:checked .quick-toggle-menu-button,
+.quick-toggle-menu-button:checked {
+  background-color: #d4be98 !important;
+  color: #282828 !important;
+  border-color: #d4be98 !important;
+}
+/* split tile: one shared edge instead of a double line, no separator, only outer corners rounded */
+.quick-toggle-has-menu .quick-toggle:ltr { border-right-width: 0 !important; border-radius: 6px 0 0 6px !important; }
+.quick-toggle-has-menu .quick-toggle-menu-button:ltr { border-radius: 0 6px 6px 0 !important; }
+.quick-toggle-has-menu .quick-toggle-separator { width: 0; }
+
+/* Calendar: today in orange, selection inverted */
+.calendar-day { border-radius: 4px; }
+.calendar-day.calendar-today { background-color: transparent; color: #e78a4e; font-weight: bold; }
+.calendar-day:selected, .calendar-day:focus { background-color: #d4be98; color: #282828; }
+
+/* Activities pill: beige dots (stock dims the inactive ones) */
+#panel .panel-button#panelActivities .workspace-dot { background-color: #d4be98; }
+
+/* Left dock (dash-to-dock, full height, already square): beige line on its inner edge */
+#dashtodockContainer.left.extended #dash .dash-background { border: 0; border-right: 1px solid #d4be98; }
